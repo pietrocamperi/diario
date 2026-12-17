@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- REGOLA PERMANENTE: Non mostrare mai l'email dell'utente nell'interfaccia -->
+  <meta charset="utf-8">
+  <!-- Adatta la pagina alla larghezza dello schermo del telefono -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Diario alimentare</title>
+  <!-- "?v=10" costringe il telefono a prendere la versione nuova dei file -->
+  <link rel="stylesheet" href="style.css?v=10">
+  <!-- Il manifest NON deve avere "?v=": se il suo indirizzo cambia, l'icona installata non si aggiorna più -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icona-192.png">
+  <meta name="theme-color" content="#175c40">
+</head>
+<body>
+
+  <!-- Le icone: disegnate una volta qui, usate ovunque con il loro nome -->
+  <svg class="nascosto" aria-hidden="true">
+    <symbol id="i-sinistra" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-destra" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-giu" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-torna" viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-2"/></symbol>
+    <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-diario" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18M12 8h4M12 12h4"/></symbol>
+    <symbol id="i-andamento" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/></symbol>
+    <symbol id="i-altro" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M18.5 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM10.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol>
+    <symbol id="i-tazza" viewBox="0 0 24 24"><path d="M5 9.5h11V15a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.8a2.4 2.4 0 0 1 0 4.8H16M8.5 3.5v2.6M12.5 3.5v2.6"/></symbol>
+    <symbol id="i-sole" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M5.6 18.4l1.3-1.3M17.1 6.9l1.3-1.3"/></symbol>
+    <symbol id="i-mela" viewBox="0 0 24 24"><path d="M12 8.2C10.4 6.4 5.4 6.2 5.4 12c0 4.2 2.7 8.2 4.7 8.2.8 0 1.2-.4 1.9-.4s1.1.4 1.9.4c2 0 4.7-4 4.7-8.2 0-5.8-5-5.6-6.6-3.8zM12 8.2c0-2.2.9-4 3-4.7"/></symbol>
+    <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2z"/></symbol>
+    <symbol id="i-foglia" viewBox="0 0 24 24"><path d="M6.4 16.6C3.6 9.4 10 4.4 20 4.4c.4 10-5 15.6-11.4 14.2M4.6 20.4c1.4-5 4.6-8.6 9-10.8"/></symbol>
+    <symbol id="i-manubrio" viewBox="0 0 24 24"><path d="M3 10v4M6.2 7v10M17.8 7v10M21 10v4M6.2 12h11.6"/></symbol>
+    <symbol id="i-posate" viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v4.6a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.4 1-3.4 3.6-3.4 6.4 0 2.6 1.2 4.2 3.4 4.2"/></symbol>
+    <symbol id="i-bilancia" viewBox="0 0 24 24"><path d="M6 4h12a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 4zM7.8 12a4.2 4.2 0 0 1 8.4 0zM12 12l1.2-2.2"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h8"/></symbol>
+    <symbol id="i-matita" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L16.2 4.6a2.2 2.2 0 0 1 3.2 3.2L8.7 18.5zM14.4 6.4l3.2 3.2"/></symbol>
+    <symbol id="i-cestino" viewBox="0 0 24 24"><path d="M5 7h14M9.8 7V4.5h4.4V7M7 7l.8 12.5h8.4L17 7"/></symbol>
+    <symbol id="i-appunti" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M10 3.5h4a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1zM9 12h6M9 16h4"/></symbol>
+    <symbol id="i-bersaglio" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 12h.01"/></symbol>
+    <symbol id="i-scudo" viewBox="0 0 24 24"><path d="M12 3.2l7 2.6v5.4c0 4.6-2.8 7.8-7 9.6-4.2-1.8-7-5-7-9.6V5.8zM9 12l2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-bacchetta" viewBox="0 0 24 24"><path d="M5 19L15 9M16.5 3.5v4M14.5 5.5h4M19.5 11v3M18 12.5h3M9 4v2.4M7.8 5.2h2.4"/></symbol>
+    <symbol id="i-archivio" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M8.5 3v4M15.5 3v4"/></symbol>
+  </svg>
+
+  <main>
+    <!-- Lo sfondo verde in alto: uno solo per tutte le pagine, cambia altezza con dolcezza -->
+    <div id="sfondo" aria-hidden="true"><div id="telo" class="telo"></div></div>
+
+    <!-- DIARIO: un giorno alla volta -->
+    <section id="vista-diario" class="vista">
+      <header class="testata">
+        <div class="riga-data">
+          <button id="settimana-prima" class="tondo" type="button" aria-label="Settimana precedente"><svg class="icona"><use href="#i-sinistra"/></svg></button>
+          <div class="scelta-data">
+            <p id="sopra-data" class="sopra"></p>
+            <button id="torna-oggi" class="sopra" type="button" hidden><svg class="icona"><use href="#i-torna"/></svg>Torna a oggi</button>
+            <button id="titolo-data" type="button" aria-label="Scegli una data"><span></span><svg class="icona"><use href="#i-giu"/></svg></button>
+            <input id="data-scelta" type="date" tabindex="-1" aria-hidden="true">
+          </div>
+          <button id="settimana-dopo" class="tondo" type="button" aria-label="Settimana successiva"><svg class="icona"><use href="#i-destra"/></svg></button>
+        </div>
+        <div id="striscia" class="striscia"></div>
+      </header>
+      <div id="contenuto-diario" class="contenuto"></div>
+    </section>
+
+    <!-- AGGIUNGI: incolla, controlla, salva -->
+    <section id="vista-aggiungi" class="vista" hidden>
+      <header class="testata">
+        <p id="sopra-aggiungi" class="sopra"></p>
+        <h1 id="titolo-aggiungi">Aggiungi giornata</h1>
+      </header>
+
+      <div id="modulo" class="contenuto">
+        <!-- La giornata intera è la prima scelta; le parti compaiono solo se servono -->
+        <div id="cosa-aggiungi" class="scheda cosa">
+          <div id="quanto" class="quanto" role="group" aria-label="Che cosa aggiungi">
+            <button type="button">Aggiungi giornata</button>
+            <button type="button">Solo una parte</button>
+          </div>
+          <div id="parti"></div>
+        </div>
+        <div class="scheda">
+          <div class="riga-titolo">
+            <label for="riassunto">Riassunto</label>
+            <button id="bottone-incolla" class="piccolo" type="button"><svg class="icona"><use href="#i-appunti"/></svg><span>Incolla</span></button>
+          </div>
+          <textarea id="riassunto" rows="6" placeholder="Incolla qui il riassunto della giornata"></textarea>
+          <p id="lettura-viva" role="status" hidden></p>
+        </div>
+        <div class="scheda">
+          <label for="peso" class="con-icona"><span class="tessera verde"><svg class="icona"><use href="#i-bilancia"/></svg></span><span>Peso <span class="tenue">(facoltativo)</span></span></label>
+          <div class="con-unita"><input id="peso" type="text" inputmode="decimal" autocomplete="off"><span>kg</span></div>
+          <label for="nota" class="con-icona"><span class="tessera ambra"><svg class="icona"><use href="#i-nota"/></svg></span><span>Nota <span class="tenue">(facoltativa)</span></span></label>
+          <textarea id="nota" rows="1"></textarea>
+        </div>
+        <button id="bottone-anteprima" class="principale" type="button">Controlla</button>
+      </div>
+
+      <div id="anteprima" class="contenuto" hidden>
+        <div class="scheda">
+          <label for="data-anteprima" class="con-icona"><span class="tessera verde"><svg class="icona"><use href="#i-calendario"/></svg></span><span>Giorno</span></label>
+          <input id="data-anteprima" type="date">
+        </div>
+        <div id="contenuto-anteprima" class="pila"></div>
+        <button id="bottone-salva" class="principale fisso" type="button">Salva nel diario</button>
+        <button id="bottone-indietro" class="secondario" type="button">Torna al testo</button>
+      </div>
+    </section>
+
+    <!-- ANDAMENTO: medie, grafici e conteggi del periodo scelto -->
+    <section id="vista-andamento" class="vista" hidden>
+      <header class="testata">
+        <h1>Andamento</h1>
+        <div id="periodi" class="periodi" role="group" aria-label="Periodo">
+          <button type="button" data-periodo="settimana">Settimana</button>
+          <button type="button" data-periodo="mese">Mese</button>
+          <button type="button" data-periodo="tutto">Tutto</button>
+        </div>
+        <div class="riga-data">
+          <button id="periodo-prima" class="tondo" type="button" aria-label="Periodo precedente"><svg class="icona"><use href="#i-sinistra"/></svg></button>
+          <p id="titolo-periodo"></p>
+          <button id="periodo-dopo" class="tondo" type="button" aria-label="Periodo successivo"><svg class="icona"><use href="#i-destra"/></svg></button>
+        </div>
+      </header>
+      <div id="contenuto-andamento" class="contenuto"></div>
+    </section>
+
+    <!-- ALTRO: obiettivi, copia, strumenti -->
+    <section id="vista-altro" class="vista" hidden>
+      <header class="testata"><h1>Altro</h1></header>
+      <div id="contenuto-altro" class="contenuto">
+        <div class="scheda">
+          <div class="con-icona"><span class="tessera verde"><svg class="icona"><use href="#i-bersaglio"/></svg></span><h2>I miei obiettivi</h2></div>
+          <p class="tenue piccola">Dentro l'intervallo sei "in linea", prima "sotto", oltre "sopra".</p>
+          <div class="obiettivi">
+            <div class="obiettivo" style="--colore:#1f7a54">
+              <p>Calorie <small>kcal</small></p>
+              <input id="kcal-min" type="text" inputmode="numeric" autocomplete="off" aria-label="Calorie, da" placeholder="da">
+              <span aria-hidden="true">–</span>
+              <input id="kcal-max" type="text" inputmode="numeric" autocomplete="off" aria-label="Calorie, fino a" placeholder="a">
+            </div>
+            <div class="obiettivo" style="--colore:#257de0">
+              <p>Proteine <small>g</small></p>
+              <input id="proteine-min" type="text" inputmode="numeric" autocomplete="off" aria-label="Proteine, da" placeholder="da">
+              <span aria-hidden="true">–</span>
+              <input id="proteine-max" type="text" inputmode="numeric" autocomplete="off" aria-label="Proteine, fino a" placeholder="a">
+            </div>
+            <div class="obiettivo" style="--colore:#f2a600">
+              <p>Fibre <small>g</small></p>
+              <input id="fibre-min" type="text" inputmode="numeric" autocomplete="off" aria-label="Fibre, da" placeholder="da">
+              <span aria-hidden="true">–</span>
+              <input id="fibre-max" type="text" inputmode="numeric" autocomplete="off" aria-label="Fibre, fino a" placeholder="a">
+            </div>
+          </div>
+          <button id="bottone-impostazioni" class="principale" type="button">Salva obiettivi</button>
+        </div>
+
+        <!-- Il file esportato contiene i tuoi dati: non va mai su GitHub -->
+        <div class="scheda">
+          <div class="con-icona"><span class="tessera blu"><svg class="icona"><use href="#i-scudo"/></svg></span><div><h2>Copia di sicurezza</h2><p id="ultima-copia" class="tenue piccola" hidden></p></div></div>
+          <p class="tenue">Il diario vive solo su questo telefono. Esporta una copia ogni settimana.</p>
+          <button id="bottone-esporta" class="principale" type="button">Esporta copia</button>
+          <label class="secondario" for="file-copia">Ripristina da una copia</label>
+          <input id="file-copia" class="file" type="file" accept=".json,application/json">
+        </div>
+
+        <details class="scheda strumento">
+          <summary class="con-icona"><span class="tessera arancio"><svg class="icona"><use href="#i-bacchetta"/></svg></span><span class="titolo">Grassi e carboidrati dei giorni vecchi</span></summary>
+          <p class="tenue">Li stimo dai cibi che hai scritto, facendo tornare il conto con le calorie. Le stime sono segnate con ~ e puoi toglierle.</p>
+          <button id="bottone-stime" class="secondario" type="button">Stima i valori mancanti</button>
+        </details>
+        <div id="contenuto-stime" class="pila"></div>
+
+        <details class="scheda strumento">
+          <summary class="con-icona"><span class="tessera viola"><svg class="icona"><use href="#i-archivio"/></svg></span><span class="titolo">Importa lo storico</span></summary>
+          <p class="tenue">Scegli il file di testo con le vecchie note. Vedrai un'anteprima prima di salvare.</p>
+          <label class="secondario" for="file-storico">Scegli il file .txt</label>
+          <input id="file-storico" class="file" type="file" accept=".txt,.md,text/plain">
+        </details>
+        <div id="contenuto-importazione" class="pila"></div>
+
+        <details class="scheda strumento">
+          <summary class="con-icona"><span class="tessera verde"><svg class="icona"><use href="#i-bilancia"/></svg></span><span class="titolo">Importa i pesi</span></summary>
+          <label for="elenco-pesi" class="tenue">Incolla l'elenco, un giorno per riga. Potrai controllarlo prima di salvare.</label>
+          <textarea id="elenco-pesi" rows="5" placeholder="3 marzo 70,5&#10;4 marzo 70,3"></textarea>
+          <button id="bottone-pesi" class="secondario" type="button">Controlla i pesi</button>
+        </details>
+        <div id="contenuto-pesi" class="pila"></div>
+      </div>
+    </section>
+
+    <!-- CORREGGI: si apre dal diario -->
+    <section id="vista-correggi" class="vista" hidden>
+      <header class="testata"><h1 id="titolo-correggi">Correggi</h1></header>
+      <div id="contenuto-correggi" class="contenuto"></div>
+    </section>
+
+  </main>
+
+  <nav class="barra" aria-label="Sezioni">
+    <a href="#diario"><svg class="icona"><use href="#i-diario"/></svg>Diario</a>
+    <a href="#aggiungi" class="piu"><svg class="icona"><use href="#i-piu"/></svg>Aggiungi</a>
+    <a href="#andamento"><svg class="icona"><use href="#i-andamento"/></svg>Andamento</a>
+    <a href="#altro"><svg class="icona"><use href="#i-altro"/></svg>Altro</a>
+  </nav>
+
+  <div id="messaggio" role="status"><svg class="icona"><use href="#i-spunta"/></svg><span></span></div>
+
+  <dialog id="finestra">
+    <form method="dialog">
+      <p id="finestra-testo"></p>
+      <div class="azioni">
+        <button id="finestra-no" class="secondario" value="no">Annulla</button>
+        <button id="finestra-si" class="principale" value="si">Ok</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Il foglio verde che festeggia un salvataggio -->
+  <div id="festa" role="status" hidden></div>
+
+  <!-- Il disegno per quando oggi è ancora da scrivere: un quaderno aperto che aspetta -->
+  <template id="disegno-oggi">
+    <svg class="scena" viewBox="0 0 320 176" aria-hidden="true">
+      <rect class="cielo" width="320" height="176"/>
+      <g class="stelle">
+        <path d="M278 28l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/>
+        <path d="M128 22l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z"/>
+        <path d="M190 40l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z"/>
+        <path d="M24 78l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z"/>
+      </g>
+      <g class="astro">
+        <circle class="alone" cx="70" cy="46" r="36"/>
+        <circle class="sole" cx="70" cy="46" r="23"/>
+        <path class="luna" d="M76 22a24 24 0 1 0 18 38 20 20 0 0 1-18-38z"/>
+      </g>
+      <path class="colle lontano" d="M0 112C46 88 92 90 146 108s116 10 174-14v82H0z"/>
+      <path class="colle vicino" d="M0 138c58-20 118-16 180-6s102 4 140-8v52H0z"/>
+      <!-- mela -->
+      <g class="mela">
+        <ellipse cx="40" cy="150" rx="17" ry="3.5" fill="#14231c" opacity=".14"/>
+        <path d="M40 126c-4-4.6-16-4.6-16 8.4 0 8.6 6 15.6 10.4 15.6 2 0 3.4-.9 5.6-.9s3.6.9 5.6.9C50 150 56 143 56 134.4c0-13-12-13-16-8.4z" fill="#d23a3a"/>
+        <path d="M30 130c-2 1.8-2.6 5-1.8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".5"/>
+        <path d="M40 126c0-4 .8-6.6 2.6-8.6" stroke="#6b4423" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M43 120c1-5 6-7.6 11.6-6.6-.8 5.4-6 8.4-11.6 6.6z" fill="#4caf70"/>
+      </g>
+      <!-- quaderno -->
+      <g class="quaderno">
+        <ellipse cx="156" cy="156" rx="88" ry="5" fill="#14231c" opacity=".14"/>
+        <rect x="70" y="82" width="172" height="72" rx="7" fill="#d9b87c"/>
+        <path d="M76 80c26-7 58-6 80 4v66c-22-10-54-11-80-4z" fill="#fffaf0"/>
+        <path d="M236 80c-26-7-58-6-80 4v66c22-10 54-11 80-4z" fill="#fff"/>
+        <path d="M156 84v66" stroke="#e2d3b4" stroke-width="1.5"/>
+        <g class="ieri" stroke="#9dc7b0" stroke-width="3.2" stroke-linecap="round" fill="none">
+          <path d="M87 92c16-3 34-2.6 56 2.4"/><path d="M87 104c16-3 30-2.8 46 .4"/><path d="M87 116c16-3 34-2.6 56 2.4"/><path d="M87 128c12-2.2 22-2.4 34-1"/>
+        </g>
+        <g class="righe" stroke="#e6ebe6" stroke-width="2" stroke-linecap="round" fill="none">
+          <path d="M169 94.4c22-5 40-5.4 56-2.4"/><path d="M169 106.4c22-5 40-5.4 56-2.4"/><path d="M169 118.4c22-5 40-5.4 56-2.4"/><path d="M169 130.4c22-5 40-5.4 56-2.4"/>
+        </g>
+        <path class="tratto" d="M169 94.4c14-3.2 26-4.4 37-4.2" stroke="#1f7a54" stroke-width="3.2" stroke-linecap="round" fill="none" pathLength="1"/>
+        <g class="matita"><path d="M206 90l3.4-9.6 24-25.6 7 6.6-24 25.6z" fill="#f2a600"/><path d="M233.4 54.8l3.8-4a3 3 0 0 1 4.2 0l2.8 2.6a3 3 0 0 1 0 4.2l-3.8 3.8z" fill="#e58a6b"/><path d="M206 90l3.4-9.6 7 6.6z" fill="#f6dfb8"/><path d="M206 90l1.5-4.2 3 2.9z" fill="#14231c"/></g>
+      </g>
+      <!-- tazza -->
+      <g class="tazza">
+        <ellipse cx="274" cy="150" rx="21" ry="3.5" fill="#14231c" opacity=".14"/>
+        <path d="M290 125h4a7.5 7.5 0 0 1 0 15h-6" stroke="#fff" stroke-width="4" fill="none"/>
+        <path d="M257 120h34v16a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" fill="#fff"/>
+        <path d="M257 127h34v4h-34z" fill="#b5e8cc"/>
+        <g class="vapore" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M268 113c-3-4 3-6 0-10"/><path d="M279 113c-3-4 3-6 0-10"/></g>
+      </g>
+    </svg>
+  </template>
+
+  <script src="parser.js?v=10"></script>
+  <script src="giornata.js?v=10"></script>
+  <script src="storico.js?v=10"></script>
+  <script src="stima.js?v=10"></script>
+  <script src="animazioni.js?v=10"></script>
+  <script src="app.js?v=10"></script>
+</body>
+</html>

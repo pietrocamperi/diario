@@ -7,8 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>Diario alimentare</title>
-  <!-- "?v=10" costringe il telefono a prendere la versione nuova dei file -->
-  <link rel="stylesheet" href="style.css?v=10">
+  <!-- "?v=11" costringe il telefono a prendere la versione nuova dei file -->
+  <link rel="stylesheet" href="style.css?v=11">
   <!-- Il manifest NON deve avere "?v=": se il suo indirizzo cambia, l'icona installata non si aggiorna più -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icona-192.png">
@@ -26,6 +26,7 @@
     <symbol id="i-spunta" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-diario" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18M12 8h4M12 12h4"/></symbol>
     <symbol id="i-andamento" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/></symbol>
+    <symbol id="i-voto" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
     <symbol id="i-altro" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M18.5 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM10.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol>
     <symbol id="i-tazza" viewBox="0 0 24 24"><path d="M5 9.5h11V15a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.8a2.4 2.4 0 0 1 0 4.8H16M8.5 3.5v2.6M12.5 3.5v2.6"/></symbol>
     <symbol id="i-sole" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M5.6 18.4l1.3-1.3M17.1 6.9l1.3-1.3"/></symbol>
@@ -123,11 +124,30 @@
         </div>
         <div class="riga-data">
           <button id="periodo-prima" class="tondo" type="button" aria-label="Periodo precedente"><svg class="icona"><use href="#i-sinistra"/></svg></button>
-          <p id="titolo-periodo"></p>
+          <p id="titolo-periodo" class="titolo-periodo"></p>
           <button id="periodo-dopo" class="tondo" type="button" aria-label="Periodo successivo"><svg class="icona"><use href="#i-destra"/></svg></button>
         </div>
       </header>
       <div id="contenuto-andamento" class="contenuto"></div>
+    </section>
+
+    <!-- VALUTAZIONE: quanto è bilanciata la dieta (i conti sono in regole.js) -->
+    <section id="vista-valutazione" class="vista" hidden>
+      <header class="testata">
+        <h1>Valutazione</h1>
+        <div id="periodi-voto" class="periodi quattro-periodi" role="group" aria-label="Periodo da valutare">
+          <button type="button" data-periodo="giorno">Giorno</button>
+          <button type="button" data-periodo="settimana">Settimana</button>
+          <button type="button" data-periodo="mese">Mese</button>
+          <button type="button" data-periodo="tutto">Tutto</button>
+        </div>
+        <div class="riga-data">
+          <button id="voto-prima" class="tondo" type="button" aria-label="Prima"><svg class="icona"><use href="#i-sinistra"/></svg></button>
+          <p id="titolo-voto" class="titolo-periodo"></p>
+          <button id="voto-dopo" class="tondo" type="button" aria-label="Dopo"><svg class="icona"><use href="#i-destra"/></svg></button>
+        </div>
+      </header>
+      <div id="contenuto-valutazione" class="contenuto"></div>
     </section>
 
     <!-- ALTRO: obiettivi, copia, strumenti -->
@@ -156,7 +176,14 @@
               <span aria-hidden="true">–</span>
               <input id="fibre-max" type="text" inputmode="numeric" autocomplete="off" aria-label="Fibre, fino a" placeholder="a">
             </div>
+            <div class="obiettivo" style="--colore:#6a4ce2">
+              <p>Peso <small>kg</small></p>
+              <input id="peso-min" type="text" inputmode="decimal" autocomplete="off" aria-label="Peso che vuoi, da" placeholder="da">
+              <span aria-hidden="true">–</span>
+              <input id="peso-max" type="text" inputmode="decimal" autocomplete="off" aria-label="Peso che vuoi, fino a" placeholder="a">
+            </div>
           </div>
+          <p class="tenue piccola">Il peso che vuoi raggiungere serve solo in Valutazione.</p>
           <button id="bottone-impostazioni" class="principale" type="button">Salva obiettivi</button>
         </div>
 
@@ -206,6 +233,7 @@
     <a href="#diario"><svg class="icona"><use href="#i-diario"/></svg>Diario</a>
     <a href="#aggiungi" class="piu"><svg class="icona"><use href="#i-piu"/></svg>Aggiungi</a>
     <a href="#andamento"><svg class="icona"><use href="#i-andamento"/></svg>Andamento</a>
+    <a href="#valutazione"><svg class="icona"><use href="#i-voto"/></svg>Valutazione</a>
     <a href="#altro"><svg class="icona"><use href="#i-altro"/></svg>Altro</a>
   </nav>
 
@@ -276,11 +304,13 @@
     </svg>
   </template>
 
-  <script src="parser.js?v=10"></script>
-  <script src="giornata.js?v=10"></script>
-  <script src="storico.js?v=10"></script>
-  <script src="stima.js?v=10"></script>
-  <script src="animazioni.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="parser.js?v=11"></script>
+  <script src="giornata.js?v=11"></script>
+  <script src="storico.js?v=11"></script>
+  <script src="stima.js?v=11"></script>
+  <script src="animazioni.js?v=11"></script>
+  <script src="regole.js?v=11"></script>
+  <script src="valutazione.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

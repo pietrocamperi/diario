@@ -8,7 +8,8 @@
 // Il funzionamento del diario: schermate, salvataggio, grafici.
 // I dati restano nel "localStorage", il cassetto del browser: niente viene spedito.
 // parser.js legge il riassunto del giorno, giornata.js unisce i pasti di una giornata fatta a pezzi,
-// storico.js legge il file delle vecchie note, animazioni.js fa muovere le cose.
+// storico.js legge il file delle vecchie note, animazioni.js fa muovere le cose,
+// regole.js calcola i voti della dieta e valutazione.js li mostra.
 
 const CHIAVE_GIORNI = "diario.giorni";
 const CHIAVE_OBIETTIVI = "diario.obiettivi";
@@ -142,7 +143,7 @@ function titoloData(data) {
 
 // ---------- Obiettivi ----------
 
-const CASELLE_OBIETTIVI = ["kcal-min", "kcal-max", "proteine-min", "proteine-max", "fibre-min", "fibre-max"];
+const CASELLE_OBIETTIVI = ["kcal-min", "kcal-max", "proteine-min", "proteine-max", "fibre-min", "fibre-max", "peso-min", "peso-max"];
 
 // Prima le proteine avevano un solo numero: diventa il minimo del nuovo intervallo
 function aggiornaObiettivi(obiettivi) {
@@ -182,7 +183,8 @@ function salvaObiettivi() {
     if (Number.isNaN(numero)) return avvisa("Negli obiettivi scrivi solo numeri.");
     obiettivi[id] = numero;
   }
-  for (const nome of ["kcal", "proteine", "fibre"]) {
+  for (const id of ["peso-min", "peso-max"]) if (problemaPeso(obiettivi[id])) return avvisa(problemaPeso(obiettivi[id]));
+  for (const nome of ["kcal", "proteine", "fibre", "peso"]) {
     const [min, max] = [obiettivi[nome + "-min"], obiettivi[nome + "-max"]];
     if (min !== null && max !== null && min > max) return avvisa(`Negli obiettivi (${nome}) il primo numero deve essere il più piccolo.`);
   }
@@ -256,31 +258,34 @@ function schedaPasto(pasto) {
       valori.length > 0 && gruppo("valori", ...valori)));
 }
 
+// L'anello verde, pieno da 0 a 1. Restituisce il disegno e il velo che lo scopre
+let anelli = 0; // ogni anello ha la sua sfumatura, con un nome diverso
+function disegnaAnello(pieno, ritardo) {
+  const giro = 2 * Math.PI * 84;
+  const cerchio = { cx: 94, cy: 94, r: 84, fill: "none", "stroke-width": 15 };
+  const anello = disegna("svg", { viewBox: "0 0 188 188", width: 188, height: 188, "aria-hidden": true });
+  anello.append(disegna("circle", { ...cerchio, stroke: "#e8f0ea" }));
+  if (pieno <= 0) return [anello, null];
+  const nome = "sfumatura-" + ++anelli;
+  const sfumatura = disegna("linearGradient", { id: nome, x1: 0, y1: 0, x2: 1, y2: 1 });
+  sfumatura.append(disegna("stop", { offset: 0, "stop-color": "#175c40" }), disegna("stop", { offset: 1, "stop-color": "#36a274" }));
+  anello.append(sfumatura, disegna("circle", {
+    ...cerchio, class: "pieno", stroke: `url(#${nome})`, "stroke-linecap": "round",
+    "stroke-dasharray": `${giro * pieno} ${giro}`, transform: "rotate(-90 94 94)",
+  }));
+  const velo = calma.matches || document.hidden ? null : scopriAnello(pieno, ["#1f6e4d", pieno > 0.85 ? "#1f6e4d" : "#29835d"], ritardo);
+  return [anello, velo];
+}
+
 // I totali del giorno, sempre in rosso, con accanto "sopra", "sotto" o "in linea".
 // In una giornata incompleta il confronto con gli obiettivi non c'è: i numeri sono solo "finora"
-let anelli = 0; // ogni anello ha la sua sfumatura, con un nome diverso
 function schedaTotali(totali, ritardo = 0, parziale = false) {
   const obiettivi = leggiObiettivi();
   const parte = (valore, traguardo) =>
     valore == null || !traguardo ? 0 : Math.min(valore / traguardo, 1);
 
   const minimo = obiettivi["kcal-min"] ?? obiettivi["kcal-max"];
-  const giro = 2 * Math.PI * 84;
-  const cerchio = { cx: 94, cy: 94, r: 84, fill: "none", "stroke-width": 15 };
-  const anello = disegna("svg", { viewBox: "0 0 188 188", width: 188, height: 188, "aria-hidden": true });
-  anello.append(disegna("circle", { ...cerchio, stroke: "#e8f0ea" }));
-  const pieno = parte(totali.kcal, minimo);
-  let velo = null;
-  if (pieno > 0) {
-    const nome = "sfumatura-" + ++anelli;
-    const sfumatura = disegna("linearGradient", { id: nome, x1: 0, y1: 0, x2: 1, y2: 1 });
-    sfumatura.append(disegna("stop", { offset: 0, "stop-color": "#175c40" }), disegna("stop", { offset: 1, "stop-color": "#36a274" }));
-    anello.append(sfumatura, disegna("circle", {
-      ...cerchio, class: "pieno", stroke: `url(#${nome})`, "stroke-linecap": "round",
-      "stroke-dasharray": `${giro * pieno} ${giro}`, transform: "rotate(-90 94 94)",
-    }));
-    if (!calma.matches && !document.hidden) velo = scopriAnello(pieno, ["#1f6e4d", pieno > 0.85 ? "#1f6e4d" : "#29835d"], ritardo);
-  }
+  const [anello, velo] = disegnaAnello(parte(totali.kcal, minimo), ritardo);
   const esitoKcal = parziale ? "Totale fin qui" : fraseEsito(totali.kcal, obiettivi["kcal-min"], obiettivi["kcal-max"], "kcal");
   const numero = crea("span", "—", "totale");
   if (totali.kcal != null) contaFino(numero, totali.kcal, { ritardo: ritardo + 100 });
@@ -399,6 +404,7 @@ const VISTE = {
   diario: mostraDiario,
   aggiungi: mostraModulo,
   andamento: mostraAndamento,
+  valutazione: mostraValutazione, // è in valutazione.js
   altro: mostraAltro,
   correggi: mostraCorrezione,
 };
@@ -1741,6 +1747,7 @@ for (const voce of document.querySelectorAll(".barra a")) {
     evento.preventDefault();
     if (voce.hash === "#diario" && voce.hasAttribute("aria-current")) scelto = oggi();
     if (voce.hash === "#aggiungi") dataProposta = parte = null;
+    if (voce.hash === "#valutazione") ancoraVoto = null; // si riparte dall'ultima giornata
     vai(voce.hash.slice(1));
   });
 }
@@ -1761,8 +1768,10 @@ document.addEventListener("visibilitychange", () => {
   ultimoOggi = oggi();
   if (!trova("vista-diario").hidden) mostraDiario();
   if (!trova("vista-andamento").hidden) mostraAndamento();
+  if (!trova("vista-valutazione").hidden) mostraValutazione();
 });
 
+avviaValutazione();
 mostraVista();
 
 // Lo sfondo verde segue la testata, anche quando gira lo schermo. La prima volta non si muove

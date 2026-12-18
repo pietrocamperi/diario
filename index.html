@@ -7,8 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <title>Diario alimentare</title>
-  <!-- "?v=11" costringe il telefono a prendere la versione nuova dei file -->
-  <link rel="stylesheet" href="style.css?v=11">
+  <!-- "?v=12" costringe il telefono a prendere la versione nuova dei file -->
+  <link rel="stylesheet" href="style.css?v=12">
   <!-- Il manifest NON deve avere "?v=": se il suo indirizzo cambia, l'icona installata non si aggiorna più -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icona-192.png">
@@ -44,6 +44,7 @@
     <symbol id="i-scudo" viewBox="0 0 24 24"><path d="M12 3.2l7 2.6v5.4c0 4.6-2.8 7.8-7 9.6-4.2-1.8-7-5-7-9.6V5.8zM9 12l2.2 2.2L15.2 10"/></symbol>
     <symbol id="i-bacchetta" viewBox="0 0 24 24"><path d="M5 19L15 9M16.5 3.5v4M14.5 5.5h4M19.5 11v3M18 12.5h3M9 4v2.4M7.8 5.2h2.4"/></symbol>
     <symbol id="i-archivio" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4"/></symbol>
+    <symbol id="i-corpo" viewBox="0 0 24 24"><path d="M12 3.8a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6zM5.5 20.2c.5-4.6 3.1-7.4 6.5-7.4s6 2.8 6.5 7.4"/></symbol>
     <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M8.5 3v4M15.5 3v4"/></symbol>
   </svg>
 
@@ -183,7 +184,7 @@
               <input id="peso-max" type="text" inputmode="decimal" autocomplete="off" aria-label="Peso che vuoi, fino a" placeholder="a">
             </div>
           </div>
-          <p class="tenue piccola">Il peso che vuoi raggiungere serve solo in Valutazione.</p>
+          <p class="tenue piccola">Il peso che vuoi raggiungere serve in Valutazione e in Corporatura (Andamento).</p>
           <button id="bottone-impostazioni" class="principale" type="button">Salva obiettivi</button>
         </div>
 
@@ -304,13 +305,14 @@
     </svg>
   </template>
 
-  <script src="parser.js?v=11"></script>
-  <script src="giornata.js?v=11"></script>
-  <script src="storico.js?v=11"></script>
-  <script src="stima.js?v=11"></script>
-  <script src="animazioni.js?v=11"></script>
-  <script src="regole.js?v=11"></script>
-  <script src="valutazione.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="parser.js?v=12"></script>
+  <script src="giornata.js?v=12"></script>
+  <script src="storico.js?v=12"></script>
+  <script src="stima.js?v=12"></script>
+  <script src="animazioni.js?v=12"></script>
+  <script src="regole.js?v=12"></script>
+  <script src="valutazione.js?v=12"></script>
+  <script src="corpo.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

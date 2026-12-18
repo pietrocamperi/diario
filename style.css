@@ -772,18 +772,54 @@ dialog .solo { grid-template-columns: 1fr; }
 .scena .stelle path { transform-box: fill-box; transform-origin: center; animation: brilla 2.8s ease-in-out 6; }
 .scena .stelle path:nth-child(2) { animation-delay: .7s; } .scena .stelle path:nth-child(3) { animation-delay: 1.3s; } .scena .stelle path:nth-child(4) { animation-delay: 1.9s; }
 @keyframes brilla { 50% { opacity: .35; transform: scale(.7); } }
-.scena .tratto { stroke-dasharray: 1; animation: scrive 1.5s .75s ease-in-out backwards; }
-@keyframes scrive { from { stroke-dashoffset: 1; } }
-.scena .matita { animation: matita 1.5s .75s ease-in-out backwards; }
+/* Il buco tra i trattini è lungo (2): così, prima che la matita parta, in fondo alla riga non resta un puntino verde */
+.scena .tratto { stroke-dasharray: 1 2; animation: scrive 1.5s .75s ease-in-out backwards; }
+@keyframes scrive { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* La punta della matita segue esattamente la riga (i passi sono presi dalla curva del tratto, con lo stesso ritmo).
+   Ruota appena, sempre attorno alla punta: così la mano trema un po' ma la riga resta dritta */
+.scena .matita { transform-box: fill-box; transform-origin: 0 100%; animation: matita 1.5s .75s linear backwards; }
 @keyframes matita {
-  from { transform: translate(-37px, 4.5px); }
-  20% { transform: translate(-29px, .5px) rotate(-2deg); } 40% { transform: translate(-21px, 2.2px) rotate(1.5deg); }
-  60% { transform: translate(-14px, -1px) rotate(-2deg); } 80% { transform: translate(-7px, 1px) rotate(1deg); }
+  0% { transform: translate(-36.9px, 4.4px); }
+  8.3% { transform: translate(-36.5px, 4.3px) rotate(1deg); } 16.7% { transform: translate(-34.9px, 3.9px) rotate(-1deg); }
+  25% { transform: translate(-32.2px, 3.4px) rotate(1deg); } 33.3% { transform: translate(-28.4px, 2.6px) rotate(-1deg); }
+  41.7% { transform: translate(-23.8px, 1.9px) rotate(1deg); } 50% { transform: translate(-18.6px, 1.2px) rotate(-1deg); }
+  58.3% { transform: translate(-13.3px, .6px) rotate(1deg); } 66.7% { transform: translate(-8.6px, .3px) rotate(-1deg); }
+  75% { transform: translate(-4.8px, .2px) rotate(.5deg); } 83.3% { transform: translate(-2.1px, .1px) rotate(-.5deg); }
+  91.7% { transform: translate(-.5px, 0); } 100% { transform: none; }
 }
 .scena .vapore path { animation: vapore 3.2s ease-in-out 8 both; }
 .scena .vapore path:nth-child(2) { animation-delay: .9s; }
 @keyframes vapore { 0% { opacity: 0; transform: translateY(6px); } 45% { opacity: .95; } 100% { opacity: 0; transform: translateY(-9px); } }
 
+/* ---------- Corporatura (i conti sono in corpo.js) ---------- */
+
+.corpo .riga-titolo { gap: 10px; }
+.corpo .riga-titolo .con-icona { min-width: 0; }
+.corpo .riga-titolo h2 { margin: 0; }
+.corpo-esito { display: flex; align-items: center; gap: 14px; }
+.corpo-esito .faccina { font-size: 40px; line-height: 1; flex: none; }
+.corpo-esito h3 { font-size: 26px; font-weight: 780; letter-spacing: -.03em; line-height: 1.15; }
+.bmi { color: var(--tenue); font-size: 15px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.bmi b { color: var(--inchiostro); font-weight: 720; }
+/* La barra delle fasce: la pallina parte da sinistra e scivola al suo posto */
+.metro { position: relative; height: 12px; margin-top: 22px !important; container-type: inline-size; }
+.fasce { display: flex; gap: 3px; height: 100%; }
+.fasce i { border-radius: 6px; opacity: .28; }
+.fasce i.qui { opacity: 1; }
+/* La pallina è larga zero e si sposta in "cqw" (centesimi della barra): così non allarga mai la pagina */
+.cursore { position: absolute; top: -6px; left: 0; width: 0; height: 24px; transform: translateX(calc(var(--dove) * 1cqw)); animation: cursore .95s .2s var(--morbida) backwards; pointer-events: none; }
+@keyframes cursore { from { transform: translateX(0); } }
+.cursore b { position: absolute; left: -12px; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 6px solid var(--colore); box-shadow: 0 3px 10px rgba(20, 50, 35, .28); }
+.tacche { position: relative; height: 18px; margin-top: 8px !important; font-size: 12px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.tacche span { position: absolute; top: 0; transform: translateX(-50%); }
+.corpo-righe, .corpo-andamento { display: grid; gap: 8px; }
+.corpo-riga { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; }
+.corpo-riga span { color: var(--tenue); }
+.corpo-riga b { font-weight: 680; text-align: right; font-variant-numeric: tabular-nums; }
+.corpo-andamento { border-top: 1px solid rgba(20, 35, 28, .08); padding-top: 14px; }
+.corpo-andamento h3 { font-size: 16px; font-weight: 720; }
+.promemoria { background: var(--ambra); color: var(--ambra-scritta); border-radius: 14px; padding: 10px 14px; }
+.modulo-corpo .principale { margin-top: 4px; }
 /* Telefoni molto stretti */
 @media (max-width: 350px) {
   .obiettivo { grid-template-columns: minmax(0, 1fr) 62px auto 62px; gap: 5px; }
@@ -793,10 +829,10 @@ dialog .solo { grid-template-columns: 1fr; }
   .calendario { gap: 3px; margin-inline: -14px; }
   .quattro { gap: 5px; margin-inline: -6px; }
   .quattro > * { font-size: 12px; }
+  .corpo .riga-titolo .piccolo { padding: 0 12px; }
+  .corpo .riga-titolo .piccolo span { display: none; }
 }
 
-/* Passando da una pagina all'altra la testata nuova compare sfumando; il resto lo fa "cambia" in animazioni.js */
-.partito .vista:not(.esce) > .testata { animation: appari .26s .06s ease-out backwards; }
 @keyframes appari { from { opacity: 0; } }
 
 /* Chi ha chiesto al telefono meno movimento non vede animazioni */

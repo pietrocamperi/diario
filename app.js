@@ -9,7 +9,7 @@
 // I dati restano nel "localStorage", il cassetto del browser: niente viene spedito.
 // parser.js legge il riassunto del giorno, giornata.js unisce i pasti di una giornata fatta a pezzi,
 // storico.js legge il file delle vecchie note, animazioni.js fa muovere le cose,
-// regole.js calcola i voti della dieta e valutazione.js li mostra.
+// regole.js calcola i voti della dieta e valutazione.js li mostra; corpo.js calcola la corporatura.
 
 const CHIAVE_GIORNI = "diario.giorni";
 const CHIAVE_OBIETTIVI = "diario.obiettivi";
@@ -1240,9 +1240,10 @@ function mostraAndamento(verso = 0, ritardo = 0) {
     .filter((p) => p.valore != null);
 
   aPezzi(trova("contenuto-andamento"), [
+    () => schedaCorpo(giorni, tratto), // è in corpo.js
+    () => schedaPeso(serie((g) => g.peso), tratto),
     () => schedaCalorie(serie((g) => g.totali.kcal), obiettivi, tratto),
     () => schedaMacro(serie, obiettivi, tratto),
-    () => schedaPeso(serie((g) => g.peso), tratto),
     () => schedeCibi(contaCibi(visti)),
   ]);
 }
@@ -1402,6 +1403,7 @@ function esportaCopia() {
     app: "diario-alimentare",
     giorni: leggiCassetto(CHIAVE_GIORNI),
     obiettivi: leggiCassetto(CHIAVE_OBIETTIVI),
+    corpo: leggiCassetto(CHIAVE_CORPO), // altezza ed età
   };
   const file = new Blob([JSON.stringify(copia, null, 2)], { type: "application/json" });
   const collegamento = document.createElement("a");
@@ -1422,7 +1424,7 @@ function copiaValida(copia) {
     ["kcal", "proteine", "grassi", "carboidrati", "fibre"].every((campo) => numero(x[campo]));
   return scheda(copia) && copia.app === "diario-alimentare" &&
     scheda(copia.giorni) && scheda(copia.obiettivi) &&
-    Object.values(copia.obiettivi).every(numero) &&
+    Object.values(copia.obiettivi).every(numero) && corpoValido(copia.corpo) &&
     Object.entries(copia.giorni).every(([data, g]) =>
       /^\d{4}-\d{2}-\d{2}$/.test(data) && scheda(g) && g.data === data &&
       (g.peso === null || Number.isFinite(g.peso)) && valori(g.totali) &&
@@ -1445,7 +1447,7 @@ async function ripristinaCopia() {
   const giorni = leggiCassetto(CHIAVE_GIORNI);
   const nuovi = Object.keys(copia.giorni);
   const doppi = nuovi.filter((data) => giorni[data]).length;
-  if (!await chiedi(`La copia contiene ${quanti(nuovi.length, "giorno", "giorni")}, di cui ${doppi} già presenti qui (verranno sostituiti). Ripristino?`, "Ripristina")) return;
+  if (!await chiedi(`La copia contiene ${quanti(nuovi.length, "giorno", "giorni")}, di cui ${doppi} già ${doppi === 1 ? "presente qui (verrà sostituito)" : "presenti qui (verranno sostituiti)"}. Ripristino?`, "Ripristina")) return;
 
   // I giorni che sono solo sul telefono restano dove sono
   scriviCassetto(CHIAVE_GIORNI, { ...giorni, ...copia.giorni });
@@ -1457,6 +1459,8 @@ async function ripristinaCopia() {
     if (Number.isFinite(dallaCopia[id])) obiettivi[id] = dallaCopia[id];
   }
   scriviCassetto(CHIAVE_OBIETTIVI, obiettivi);
+  // Altezza ed età: solo se la copia li ha (le copie vecchie non li hanno)
+  if (copia.corpo && copia.corpo.altezza) scriviCassetto(CHIAVE_CORPO, { ...leggiCorpo(), ...copia.corpo });
   festeggia({ titolo: "Copia ripristinata", dettaglio: quanti(nuovi.length, "giorno", "giorni") + " al loro posto" },
     (ritardo) => mostraVista(true, ritardo));
 }

@@ -16,29 +16,30 @@ function icona(nome) {
   return svg;
 }
 
-// Cambia quello che si vede: "vecchio" si dissolve sopra, sotto c'è già il nuovo. "verso" è -1, 0 o 1.
-// Il vecchio è già disegnato nella memoria grafica: basta renderlo trasparente, non costa quasi niente.
+// Cambia quello che si vede: prima il vecchio se ne va (in un attimo), poi il nuovo compare sfumando.
+// Mai due pagine visibili insieme, così le scritte non si sovrappongono. "verso" è -1, 0 o 1.
+// Si anima solo l'opacità del nuovo: uno spostamento sposterebbe anche i pulsanti fissi in basso.
 let finisciPassaggio = null;
 function cambia(vecchio, mostraNuovo, verso = 0) {
   if (finisciPassaggio) finisciPassaggio();
   if (!vecchio || calma.matches || document.hidden) return mostraNuovo();
-  document.documentElement.classList.add("partito");
   // Resta fermo dov'era anche se la pagina torna in cima
   vecchio.style.top = vecchio.getBoundingClientRect().top - parseFloat(getComputedStyle(vecchio).marginTop) + "px";
   vecchio.classList.add("esce");
   mostraNuovo();
-  const passaggio = vecchio.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${verso * -22}px)` }],
-    { duration: 170, easing: "ease-out", fill: "forwards" });
+  const nuovo = [...vecchio.parentElement.children].find((e) => e !== vecchio && !e.hidden && e.matches(".vista, .contenuto"));
+  const esce = vecchio.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${verso * -14}px)` }],
+    { duration: 110, easing: "ease-in", fill: "forwards" });
+  if (nuovo) nuovo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230, delay: 100, easing: "ease-out", fill: "backwards" });
   finisciPassaggio = () => {
     finisciPassaggio = null;
     vecchio.hidden = true;
     vecchio.classList.remove("esce");
     vecchio.style.top = "";
-    passaggio.cancel();
+    esce.cancel();
   };
-  passaggio.onfinish = finisciPassaggio;
+  esce.onfinish = finisciPassaggio;
 }
-
 // Disegna una scheda per fotogramma: la prima subito, le altre mentre questa sta già entrando.
 // Così la pagina risponde al dito senza aspettare che sia pronto tutto.
 const turni = new WeakMap();
